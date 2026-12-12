@@ -1,0 +1,201 @@
+// BALLAST relics (14), potions (6), chart-room events (8) and feats (12).
+// Relic hooks are interpreted by engine.js at named moments: run start, combat
+// start, first turn, card reward, shop, rest, victory and block decay.
+
+export const RELICS = [
+  {
+    id: 'brass-compass', name: 'Brass Compass', icon: 'compass', hue: 45, price: 150,
+    text: 'Card rewards offer 4 cards instead of 3.',
+  },
+  {
+    id: 'spare-tank', name: 'Spare Air Tank', icon: 'tank', hue: 200, price: 170,
+    text: 'Gain 1 extra Energy on the first turn of each combat.',
+  },
+  {
+    id: 'pressure-gauge', name: 'Pressure Gauge', icon: 'gauge', hue: 275, price: 190,
+    text: 'Draw 1 extra card each turn.',
+  },
+  {
+    id: 'barnacle-charm', name: 'Barnacle Charm', icon: 'barnacle', hue: 80, price: 130,
+    text: 'Start each combat with 3 Thorns.',
+  },
+  {
+    id: 'captains-coat', name: "Captain's Coat", icon: 'coat', hue: 222, price: 160,
+    text: 'Start each combat with 8 Block.',
+  },
+  {
+    id: 'salvage-ledger', name: 'Salvage Ledger', icon: 'ledger', hue: 50, price: 140,
+    text: 'Gain 25% more gold from every fight.',
+  },
+  {
+    id: 'galley-key', name: 'Galley Key', icon: 'key', hue: 36, price: 120,
+    text: 'Heal 6 HP after every victory.',
+  },
+  {
+    id: 'iron-lung', name: 'Iron Lung', icon: 'lung', hue: 210, price: 200,
+    text: 'Raise max HP by 12 and heal 12.',
+  },
+  {
+    id: 'tide-chart', name: 'Tide Chart', icon: 'chart', hue: 55, price: 145,
+    text: 'Resting heals 50% more. Shop prices drop 20%.',
+  },
+  {
+    id: 'eel-skin-gloves', name: 'Eel-Skin Gloves', icon: 'glove', hue: 130, price: 165,
+    text: 'Start each combat with 1 Strength.',
+  },
+  {
+    id: 'ballast-stone', name: 'Ballast Stone', icon: 'weight', hue: 240, price: 175,
+    text: 'Half your Block carries over to the next turn.',
+  },
+  {
+    id: 'venom-sac', name: 'Venom Sac', icon: 'vial', hue: 110, price: 155,
+    text: 'Your Poison applies 2 extra stacks.',
+  },
+  {
+    id: 'lucky-doubloon', name: 'Lucky Doubloon', icon: 'gold', hue: 48, price: 135,
+    text: 'Elites and the boss drop 60 extra gold. Start with a potion.',
+  },
+  {
+    id: 'whalebone-rib', name: 'Whalebone Rib', icon: 'bone', hue: 35, price: 185,
+    text: 'The first time you would die each run, survive at 10 HP.',
+  },
+];
+
+export const RELIC_BY_ID = Object.fromEntries(RELICS.map((r) => [r.id, r]));
+
+export const POTIONS = [
+  {
+    id: 'grog-tonic', name: 'Grog Tonic', icon: 'vial', hue: 30, price: 50,
+    text: 'Heal 14 HP.', fx: { heal: 14 },
+  },
+  {
+    id: 'air-canister', name: 'Air Canister', icon: 'tank', hue: 200, price: 55,
+    text: 'Gain 2 Energy this turn.', fx: { energy: 2 },
+  },
+  {
+    id: 'whale-oil', name: 'Whale Oil', icon: 'drop', hue: 45, price: 60,
+    text: 'Gain 14 Block.', fx: { block: 14 },
+  },
+  {
+    id: 'serum-draught', name: 'Serum Draught', icon: 'vial', hue: 290, price: 70,
+    text: 'Gain 2 Strength this combat.', fx: { str: 2 },
+  },
+  {
+    id: 'ink-bomb', name: 'Ink Bomb', icon: 'bomb', hue: 265, price: 55,
+    text: 'Apply 3 Weak to ALL enemies.', fx: { weak: 3, all: true },
+  },
+  {
+    id: 'venom-flask', name: 'Venom Flask', icon: 'vial', hue: 110, price: 60,
+    text: 'Apply 8 Poison to a random enemy.', fx: { poison: 8, random: true },
+  },
+];
+
+export const POTION_BY_ID = Object.fromEntries(POTIONS.map((p) => [p.id, p]));
+
+// Chart-room events. Each choice carries a plain outcome object engine.js applies:
+// gold, heal, hurt, maxHp, card (random draft card), relic, potion, upgrade,
+// remove (thin the deck), fight (a surprise combat), nothing.
+export const EVENTS = [
+  {
+    id: 'flooded-vault', title: 'The Flooded Vault',
+    body: 'A strongbox glints behind a grate, half-buried in silt. The water around it moves wrong, as if something breathes through the bars.',
+    choices: [
+      { label: 'Reach through the grate', outcome: { gold: 85, hurt: 6 }, result: 'Coins, and something with teeth takes its toll.' },
+      { label: 'Pry the grate with your bar', outcome: { gold: 45 }, result: 'Slow, loud, safe. The silt keeps the rest.' },
+      { label: 'Swim on', outcome: { heal: 5 }, result: 'You rest in the quiet dark and breathe.' },
+    ],
+  },
+  {
+    id: 'drowned-choir', title: 'The Drowned Choir',
+    body: 'Hymn sheets drift in a chapel of tilted pews. When your lamp crosses them, the pages turn by themselves, keeping time.',
+    choices: [
+      { label: 'Sing the last verse', outcome: { maxHp: 6, heal: 6 }, result: 'Your voice comes back stronger than it left.' },
+      { label: 'Take the silver lectern', outcome: { gold: 70, hurt: 4 }, result: 'The choir objects, briefly and coldly.' },
+      { label: 'Close the hymnal', outcome: { upgrade: true }, result: 'A margin note teaches your hands a better grip.' },
+    ],
+  },
+  {
+    id: 'old-diver', title: 'The Old Diver',
+    body: 'A diver in a suit older than the ship sits on a crate, mending a net. "Cards for the climb," she says. "Or coin. I am not particular."',
+    choices: [
+      { label: 'Trade stories for a card', outcome: { card: true }, result: 'She deals you in like an old friend.' },
+      { label: 'Buy her spare potion (40g)', outcome: { potion: true, gold: -40 }, result: 'She winks through green glass.' },
+      { label: 'Ask about the Captain', outcome: { heal: 8 }, result: '"He hates a full hand," she says. "Keep yours full."' },
+    ],
+  },
+  {
+    id: 'boiler-heart', title: 'The Boiler Heart',
+    body: 'One boiler still ticks, warm as a sleeping animal. Its gauge needle trembles at the edge of the red.',
+    choices: [
+      { label: 'Vent it for power', outcome: { card: true, hurt: 5 }, result: 'Steam, sparks, and a technique worth keeping.' },
+      { label: 'Feed it coal from the deck', outcome: { relic: true }, result: 'Something brass drops from the ash chute.' },
+      { label: 'Leave it sleeping', outcome: { nothing: true }, result: 'Some hearts are best left ticking.' },
+    ],
+  },
+  {
+    id: 'mirror-cabin', title: 'The Mirror Cabin',
+    body: 'Every wall is mirror, every mirror a half-second slow. Your reflection is holding a card you do not own yet.',
+    choices: [
+      { label: 'Take the reflected card', outcome: { card: true, hurt: 3 }, result: 'The glass keeps a little of you in trade.' },
+      { label: 'Shatter the slowest mirror', outcome: { remove: true }, result: 'A weakness of yours stays behind in the shards.' },
+      { label: 'Study your stance', outcome: { upgrade: true }, result: 'You correct a flaw you never knew you had.' },
+    ],
+  },
+  {
+    id: 'cargo-cult', title: 'The Cargo Shrine',
+    body: 'Crates stacked into an altar, offerings of rope and rum. A hand-painted sign: LEAVE SOMETHING, TAKE SOMETHING.',
+    choices: [
+      { label: 'Leave 50 gold', outcome: { gold: -50, relic: true }, result: 'The altar provides. It always provides.' },
+      { label: 'Take the rum', outcome: { heal: 12 }, result: 'Warmth, courage, and a mild headache.' },
+      { label: 'Take everything', outcome: { gold: 90, fight: true }, result: 'The shrine had a guardian after all.' },
+    ],
+  },
+  {
+    id: 'air-pocket', title: 'The Air Pocket',
+    body: 'A dome of trapped air in the ballast tank, sweet and still. Someone scratched a tally of days into the steel, then stopped.',
+    choices: [
+      { label: 'Rest and mend', outcome: { heal: 16 }, result: 'You surface inside the ship, just for a while.' },
+      { label: 'Train in the dry dark', outcome: { maxHp: 5 }, result: 'Your lungs learn the depth by heart.' },
+      { label: 'Search the tally marks', outcome: { gold: 55 }, result: 'A cache, hidden by the last tenant.' },
+    ],
+  },
+  {
+    id: 'whale-song', title: 'Whale Song Through Steel',
+    body: 'A song rolls through the hull, vast and patient. Your cards hum in their case, edges brightening like struck tuning forks.',
+    choices: [
+      { label: 'Listen to the whole song', outcome: { upgrade: true, heal: 6 }, result: 'You climb on, tuned to something larger.' },
+      { label: 'Answer with the ship bell', outcome: { card: true }, result: 'The reply arrives as knowledge, not sound.' },
+      { label: 'Cover your ears and climb', outcome: { gold: 35 }, result: 'Practical. The song fades; the coins remain.' },
+    ],
+  },
+];
+
+export const FEATS = [
+  { id: 'first-salvage', name: 'First Salvage', text: 'Win your first fight.' },
+  { id: 'elite-hunter', name: 'Elite Hunter', text: 'Defeat an elite.' },
+  { id: 'captain-felled', name: 'Captain Felled', text: 'Defeat The Drowned Captain.' },
+  { id: 'deep-pockets', name: 'Deep Pockets', text: 'Hold 300 gold at once.' },
+  { id: 'full-deck', name: 'Full Deck', text: 'Grow your deck to 20 cards.' },
+  { id: 'relic-hoard', name: 'Relic Hoard', text: 'Carry 5 relics at once.' },
+  { id: 'untouched', name: 'Untouched', text: 'Win a fight taking no damage.' },
+  { id: 'poisoner', name: 'Poisoner', text: 'Have 15 Poison on one enemy.' },
+  { id: 'big-hand', name: 'Big Hand', text: 'Hold 8 cards in hand.' },
+  { id: 'ascendant', name: 'Ascendant', text: 'Begin an endless ascent (Act II).' },
+  { id: 'abyssal', name: 'Abyssal', text: 'Win a run on Abyssal difficulty.' },
+  { id: 'cartographer', name: 'Cartographer', text: 'Visit 12 rooms in one run.' },
+];
+
+export const DIFFICULTIES = [
+  {
+    id: 'calm', name: 'Calm Tide', hp: 84, enemyHp: 0.9, enemyDmg: 0.9, gold: 110,
+    text: 'A gentler sea. 84 HP, foes at 90%, 110 starting gold.',
+  },
+  {
+    id: 'standard', name: 'Standard Descent', hp: 72, enemyHp: 1, enemyDmg: 1, gold: 85,
+    text: 'The intended climb. 72 HP, foes at 100%, 85 starting gold.',
+  },
+  {
+    id: 'abyssal', name: 'Abyssal', hp: 64, enemyHp: 1.15, enemyDmg: 1.15, gold: 70,
+    text: 'The deep pushes back. 64 HP, foes at 115%, 70 starting gold.',
+  },
+];
