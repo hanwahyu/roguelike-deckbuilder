@@ -161,65 +161,71 @@ document.addEventListener('keydown', (event) => {
 function stagedRun() {
   newRun('standard', 'ballast-cover');
   const r = G.run;
-  r.hp = 47;
-  r.gold = 214;
-  r.roomsVisited = 9;
-  r.kills = 14;
-  r.eliteKills = 1;
-  r.cardsDrafted = 7;
+  r.hp = 52;
+  r.maxHp = 80;
+  r.gold = 286;
+  r.roomsVisited = 10;
+  r.kills = 19;
+  r.eliteKills = 2;
+  r.cardsDrafted = 9;
   for (const id of ['harpoon-volley', 'brine-bomb', 'chart-current', 'toxin-vial',
-    'iron-hull', 'boarding-axe', 'pressure-adaptation']) {
+    'iron-hull', 'boarding-axe', 'pressure-adaptation', 'bulkhead-slam',
+    'venom-bloom', 'coral-aegis', 'deep-ledger']) {
     r.deck.push(makeCard(id));
   }
   r.deck[0].up = true;
   r.deck[5].up = true;
-  r.relics = ['brass-compass', 'captains-coat', 'eel-skin-gloves', 'salvage-ledger'];
-  r.potions = ['air-canister', 'grog-tonic'];
+  r.deck[12].up = true;
+  r.relics = ['brass-compass', 'captains-coat', 'eel-skin-gloves', 'salvage-ledger',
+    'kraken-ink', 'diving-bell'];
+  r.potions = ['air-canister', 'captains-rum'];
   return r;
 }
 
 function stageCover() {
   stagedRun();
-  beginCombat(['widow-of-the-deep', 'gulper-eel'], 'elite', 8);
+  beginCombat(['leviathan-spawn', 'angler-priest'], 'elite', 9);
   const c = G.combat;
-  c.turn = 4;
-  c.energy = 3;
-  c.maxEnergy = 3;
-  c.playerBlock = 11;
-  c.str = 2;
-  c.thorns = 3;
+  c.turn = 5;
+  c.energy = 4;
+  c.maxEnergy = 4;
+  c.playerBlock = 17;
+  c.str = 3;
+  c.thorns = 4;
+  c.cardsPlayed = 14;
   c.hand = [
-    makeCard('harpoon-volley', true),
-    makeCard('iron-hull'),
-    makeCard('brine-bomb'),
+    makeCard('bulkhead-slam', true),
+    makeCard('venom-bloom'),
+    makeCard('leviathans-wake'),
     makeCard('chart-current'),
-    makeCard('plated-suit', true),
-    makeCard('toxin-vial'),
+    makeCard('coral-aegis', true),
+    makeCard('deep-ledger'),
   ];
-  c.drawPile = c.drawPile.slice(0, 8);
+  c.drawPile = c.drawPile.slice(0, 9);
   c.discard = [makeCard('bulkhead'), makeCard('net-cast'), makeCard('harpoon-jab'),
-    makeCard('deep-breath'), makeCard('bulkhead'), makeCard('pressure-adaptation')];
-  c.exhaustPile = [makeCard('signal-flare')];
-  c.powersPlayed = ['Pressure Adaptation'];
-  const [widow, eel] = c.enemies;
-  widow.hp = 41;
-  widow.poison = 9;
-  widow.vuln = 2;
-  widow.intent = { kind: 'attack', dmg: 9, hits: 2, label: 'Veil Strikes' };
-  eel.hp = 13;
-  eel.weak = 1;
-  eel.block = 4;
-  eel.intent = { kind: 'poison', poison: 2, label: 'Slime Spit' };
+    makeCard('deep-breath'), makeCard('bulkhead'), makeCard('pressure-adaptation'),
+    makeCard('brine-spray'), makeCard('silt-screen')];
+  c.exhaustPile = [makeCard('signal-flare'), makeCard('tidepool-tonic')];
+  c.powersPlayed = ['Pressure Adaptation', 'Heart of the Boiler'];
+  const [spawn, priest] = c.enemies;
+  spawn.hp = 47;
+  spawn.poison = 12;
+  spawn.vuln = 2;
+  spawn.weak = 1;
+  spawn.intent = { kind: 'charge', dmg: 28, label: 'Hull Breach' };
+  priest.hp = 21;
+  priest.weak = 2;
+  priest.block = 6;
+  priest.intent = { kind: 'attack', dmg: 10, label: 'Sermon Bite' };
   c.log = [
     'Something old and territorial blocks the deck.',
+    'Kraken Ink clouds the water: every foe starts Weak 2.',
     'You play Pressure Adaptation (1 Energy).',
-    'Strength +2 (now 2).',
     'You play Toxin Vial (1 Energy).',
-    'Widow of the Deep gains 6 Poison (now 9).',
-    'Widow of the Deep uses Veil Strikes.',
-    'Block absorbs 9.',
-    '— Turn 4: draw 5, Energy 3.',
-    'Poison hits Widow of the Deep for 9.',
+    'Leviathan Spawn gains 6 Poison (now 12).',
+    'Leviathan Spawn is charging Hull Breach — brace or finish it!',
+    '— Turn 5: draw 7, Energy 4.',
+    'Poison hits Leviathan Spawn for 12.',
   ];
   G.toasts = [];
 }
@@ -244,12 +250,12 @@ function stageReward() {
   G.combat = null;
   G.reward = {
     nodeType: 'elite',
-    gold: 119,
-    potionId: 'serum-draught',
+    gold: 142,
+    potionId: 'captains-rum',
     potionTaken: false,
-    cards: ['leviathan-harpoon', 'maelstrom', 'brass-lung', 'captains-orders'],
+    cards: ['leviathans-wake', 'abyssal-maw', 'heart-of-the-boiler', 'captains-vault'],
     cardTaken: false,
-    relics: ['pressure-gauge', 'ballast-stone', 'whalebone-rib'],
+    relics: ['kraken-ink', 'pressure-suit', 'siren-conch'],
     relicTaken: false,
   };
   G.screen = 'reward';

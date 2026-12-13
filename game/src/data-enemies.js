@@ -1,6 +1,6 @@
-// BALLAST bestiary: 8 regular foes, 2 elites and 1 boss. Each foe has a move list;
-// engine.js picks the next move (weighted, never the same heavy move twice in a row)
-// and shows it as the foe's INTENT before the player commits energy.
+// BALLAST bestiary: 11 regular foes, 3 elites and 1 boss. Each foe has a move
+// list; engine.js picks the next move (weighted, never the same heavy move twice
+// in a row) and shows it as the foe's INTENT before the player commits energy.
 // Move kinds: attack (dmg, hits), block, buff (str), debuff (weak/vuln on player),
 // poison (on player), heal, charge (a telegraphed heavy attack next turn).
 
@@ -86,6 +86,36 @@ export const ENEMIES = [
     ],
   },
   {
+    id: 'lantern-jelly', name: 'Lantern Jelly', kind: 'foe', hp: [16, 22], hue: 300,
+    shape: 'jelly', tier: 1,
+    blurb: 'Drifts the flooded ballroom, still lit for the dance.',
+    moves: [
+      { kind: 'attack', dmg: 4, hits: 2, label: 'Sting Drift', weight: 4 },
+      { kind: 'poison', poison: 3, label: 'Glass Kiss', weight: 3 },
+      { kind: 'buff', str: 1, label: 'Brighten', weight: 2 },
+    ],
+  },
+  {
+    id: 'angler-priest', name: 'Angler Priest', kind: 'foe', hp: [34, 42], hue: 48,
+    shape: 'angler', tier: 2,
+    blurb: 'Preaches to the dark with a light it stole.',
+    moves: [
+      { kind: 'attack', dmg: 10, label: 'Sermon Bite', weight: 4 },
+      { kind: 'heal', heal: 8, label: 'Cold Absolution', weight: 2 },
+      { kind: 'debuff', vuln: 2, label: 'Confess', weight: 3 },
+    ],
+  },
+  {
+    id: 'moray-choir', name: 'Moray Choir', kind: 'foe', hp: [40, 50], hue: 96,
+    shape: 'moray', tier: 3,
+    blurb: 'Three throats in one pipe, harmonising on hunger.',
+    moves: [
+      { kind: 'attack', dmg: 6, hits: 3, label: 'Triple Refrain', weight: 4 },
+      { kind: 'attack', dmg: 14, label: 'Crescendo', weight: 3 },
+      { kind: 'block', block: 12, label: 'Retreat to the Pipe', weight: 2 },
+    ],
+  },
+  {
     id: 'widow-of-the-deep', name: 'Widow of the Deep', kind: 'elite', hp: [78, 88], hue: 330,
     shape: 'widow', tier: 4,
     blurb: 'She collects divers the way others collect shells.',
@@ -105,6 +135,17 @@ export const ENEMIES = [
       { kind: 'block', block: 18, label: 'Seal the Hatch', weight: 3 },
       { kind: 'attack', dmg: 6, hits: 3, label: 'Rivet Salvo', weight: 3 },
       { kind: 'buff', str: 3, label: 'Pressure Build', weight: 2 },
+    ],
+  },
+  {
+    id: 'leviathan-spawn', name: 'Leviathan Spawn', kind: 'elite', hp: [92, 104], hue: 190,
+    shape: 'whale', tier: 4,
+    blurb: 'A calf of the thing that sank her. Already territorial.',
+    moves: [
+      { kind: 'attack', dmg: 12, hits: 2, label: 'Tail Sweep', weight: 4 },
+      { kind: 'charge', dmg: 28, label: 'Hull Breach', weight: 2 },
+      { kind: 'debuff', weak: 2, vuln: 1, label: 'Pressure Song', weight: 2 },
+      { kind: 'block', block: 14, label: 'Thick Hide', weight: 2 },
     ],
   },
   {
@@ -132,6 +173,8 @@ export const ENCOUNTERS = {
     ['gulper-eel'],
     ['barnacle-crab', 'bilge-rat'],
     ['gulper-eel', 'bilge-rat'],
+    ['lantern-jelly', 'lantern-jelly'],
+    ['lantern-jelly', 'barnacle-crab'],
   ],
   mid: [
     ['rust-wraith'],
@@ -140,6 +183,8 @@ export const ENCOUNTERS = {
     ['rust-wraith', 'gulper-eel'],
     ['pressure-squid', 'barnacle-crab'],
     ['boiler-imp', 'boiler-imp'],
+    ['angler-priest'],
+    ['angler-priest', 'lantern-jelly'],
   ],
   late: [
     ['drowned-mariner'],
@@ -148,12 +193,16 @@ export const ENCOUNTERS = {
     ['reef-golem', 'gulper-eel'],
     ['pressure-squid', 'boiler-imp'],
     ['drowned-mariner', 'drowned-mariner'],
+    ['moray-choir'],
+    ['moray-choir', 'angler-priest'],
   ],
   elite: [
     ['widow-of-the-deep'],
     ['iron-tortoise'],
     ['widow-of-the-deep', 'gulper-eel'],
     ['iron-tortoise', 'barnacle-crab'],
+    ['leviathan-spawn'],
+    ['leviathan-spawn', 'lantern-jelly'],
   ],
   boss: [['drowned-captain']],
 };

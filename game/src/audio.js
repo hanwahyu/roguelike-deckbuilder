@@ -88,4 +88,11 @@ export const sfx = {
   },
   mapStep() { noise(0.1, 0.06, 900); tone(300, 0.1, 'triangle', 0.05, 380); },
   denied() { tone(180, 0.14, 'square', 0.05, 150); },
+  charge() { tone(140, 0.5, 'sawtooth', 0.07, 320); noise(0.4, 0.05, 500, 0.05); },
+  upgrade() {
+    tone(880, 0.16, 'triangle', 0.08); tone(1174, 0.22, 'triangle', 0.08, null, 0.09);
+    noise(0.14, 0.05, 3400, 0.04);
+  },
+  event() { tone(494, 0.3, 'sine', 0.06); tone(370, 0.36, 'sine', 0.06, null, 0.16); },
+  bigHit() { noise(0.4, 0.24, 300); tone(80, 0.45, 'sawtooth', 0.12, 38); },
 };

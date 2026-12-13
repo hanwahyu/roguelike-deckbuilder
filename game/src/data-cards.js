@@ -1,9 +1,14 @@
-// BALLAST card pool: 44 distinct cards. Effects are plain data; engine.js interprets
-// every key, and describeCard() in engine.js turns the same data into the rules text
-// printed on the card face, so text and behaviour can never drift apart.
+// BALLAST card pool: 72 distinct cards in four salvage archetypes — Pressure
+// (Block that hits back), Venom (Poison/Burn stacking), Winch (draw/Energy
+// engines) and Ledger (gold-fuelled greed). Effects are plain data; engine.js
+// interprets every key, and describeCard() in engine.js turns the same data
+// into the rules text printed on the card face, so text and behaviour can
+// never drift apart.
 // Effect keys: dmg, hits, block, draw, energy, poison, burn, weak, vuln, str, dex,
 // heal, thorns, regen, self (HP you pay), gold, all (hits every enemy), exhaust,
-// power (a lasting combat effect: 'energy' | 'draw' | 'thorns' | 'regen' | 'str').
+// blockdmg (damage equal to your current Block), doublePoison (double a foe's
+// Poison, +2), power (a lasting combat effect: 'energy' | 'draw' | 'thorns' |
+// 'regen' | 'str').
 
 export const CARDS = [
   // ---- starter cards (in the opening deck) ----
@@ -277,6 +282,140 @@ export const CARDS = [
     icon: 'gold', hue: 50, fx: { gold: 18, draw: 2, exhaust: true },
     up: { gold: 28, draw: 2, exhaust: true },
     flavour: 'Pried from a strongbox, mid-fight.',
+  },
+
+  // ---- archetype commons: Pressure / Venom / Winch / Ledger ----
+  {
+    id: 'barnacle-bite', name: 'Barnacle Bite', cost: 1, type: 'attack', rarity: 'common',
+    icon: 'barnacle', hue: 84, fx: { dmg: 5, thorns: 2 }, up: { dmg: 7, thorns: 3 },
+    flavour: 'The hull defends itself. So do you.',
+  },
+  {
+    id: 'silt-screen', name: 'Silt Screen', cost: 1, type: 'defend', rarity: 'common',
+    icon: 'wave', hue: 96, fx: { block: 6, weak: 1, all: true },
+    up: { block: 9, weak: 1, all: true },
+    flavour: 'Kick up the bottom. Vanish in it.',
+  },
+  {
+    id: 'angler-lure', name: 'Angler Lure', cost: 1, type: 'skill', rarity: 'common',
+    icon: 'flare', hue: 52, fx: { draw: 1, vuln: 2 }, up: { draw: 2, vuln: 2 },
+    flavour: 'A pretty light. A honest trap.',
+  },
+  {
+    id: 'gullwing-slash', name: 'Gullwing Slash', cost: 1, type: 'attack', rarity: 'common',
+    icon: 'blade', hue: 204, fx: { dmg: 6, energy: 1 }, up: { dmg: 9, energy: 1 },
+    flavour: 'Fast as the birds that followed her down.',
+  },
+  {
+    id: 'kelp-snare', name: 'Kelp Snare', cost: 1, type: 'attack', rarity: 'common',
+    icon: 'kelp', hue: 146, fx: { dmg: 3, weak: 2, vuln: 1 },
+    up: { dmg: 5, weak: 2, vuln: 2 },
+    flavour: 'The garden holds what it catches.',
+  },
+  {
+    id: 'brine-spray', name: 'Brine Spray', cost: 1, type: 'attack', rarity: 'common',
+    icon: 'drop', hue: 168, fx: { burn: 3, block: 4, all: true },
+    up: { burn: 5, block: 6, all: true },
+    flavour: 'Salt in every wound in the room.',
+  },
+  {
+    id: 'salvage-hook', name: 'Salvage Hook', cost: 1, type: 'attack', rarity: 'common',
+    icon: 'hook', hue: 42, fx: { dmg: 7, gold: 6 }, up: { dmg: 10, gold: 10 },
+    flavour: 'Everything down here is worth something.',
+  },
+  {
+    id: 'tidepool-tonic', name: 'Tidepool Tonic', cost: 0, type: 'skill', rarity: 'common',
+    icon: 'vial', hue: 158, fx: { heal: 4, draw: 1, exhaust: true },
+    up: { heal: 7, draw: 1, exhaust: true },
+    flavour: 'Bottled where the deck still breathes.',
+  },
+
+  // ---- archetype uncommons ----
+  {
+    id: 'bulkhead-slam', name: 'Bulkhead Slam', cost: 1, type: 'attack', rarity: 'uncommon',
+    icon: 'hull', hue: 218, fx: { blockdmg: true }, up: { blockdmg: true, block: 6 },
+    flavour: 'Your armour, swung like a door.',
+  },
+  {
+    id: 'venom-bloom', name: 'Venom Bloom', cost: 1, type: 'skill', rarity: 'uncommon',
+    icon: 'coral', hue: 118, fx: { doublePoison: true }, up: { doublePoison: true, draw: 1 },
+    flavour: 'It flowers where the poison already lives.',
+  },
+  {
+    id: 'pressure-cooker', name: 'Pressure Cooker', cost: 2, type: 'attack', rarity: 'uncommon',
+    icon: 'steam', hue: 22, fx: { burn: 6, draw: 1, all: true },
+    up: { burn: 9, draw: 1, all: true },
+    flavour: 'Sealed, heated, and entirely their problem.',
+  },
+  {
+    id: 'ironclad-stance', name: 'Ironclad Stance', cost: 1, type: 'defend', rarity: 'uncommon',
+    icon: 'suit', hue: 232, fx: { block: 10, dex: 1 }, up: { block: 14, dex: 1 },
+    flavour: 'Plant your boots. Become architecture.',
+  },
+  {
+    id: 'riptide', name: 'Riptide', cost: 2, type: 'attack', rarity: 'uncommon',
+    icon: 'vortex', hue: 196, fx: { dmg: 9, hits: 2, weak: 1 },
+    up: { dmg: 12, hits: 2, weak: 1 },
+    flavour: 'It takes you out twice as fast.',
+  },
+  {
+    id: 'deep-ledger', name: 'Deep Ledger', cost: 1, type: 'skill', rarity: 'uncommon',
+    icon: 'ledger', hue: 56, fx: { draw: 2, gold: 10, exhaust: true },
+    up: { draw: 3, gold: 16, exhaust: true },
+    flavour: 'Every debt down here is itemised.',
+  },
+  {
+    id: 'coral-aegis', name: 'Coral Aegis', cost: 1, type: 'defend', rarity: 'uncommon',
+    icon: 'coral', hue: 334, fx: { block: 8, thorns: 3 }, up: { block: 11, thorns: 4 },
+    flavour: 'A shield that grows toward the blow.',
+  },
+  {
+    id: 'eel-conductor', name: 'Eel Conductor', cost: 2, type: 'attack', rarity: 'uncommon',
+    icon: 'eel', hue: 126, fx: { dmg: 4, hits: 3, weak: 1 },
+    up: { dmg: 6, hits: 3, weak: 1 },
+    flavour: 'Three eels, one baton, no mercy.',
+  },
+  {
+    id: 'second-anchor', name: 'Second Anchor', cost: 2, type: 'defend', rarity: 'uncommon',
+    icon: 'anchor', hue: 244, fx: { block: 12, str: 1 }, up: { block: 16, str: 2 },
+    flavour: 'One anchor holds the ship. Two hold you.',
+  },
+
+  // ---- archetype rares ----
+  {
+    id: 'leviathans-wake', name: "Leviathan's Wake", cost: 3, type: 'attack', rarity: 'rare',
+    icon: 'wave', hue: 212, fx: { dmg: 14, vuln: 2, all: true },
+    up: { dmg: 19, vuln: 2, all: true },
+    flavour: 'Something vast just passed. The water remembers.',
+  },
+  {
+    id: 'heart-of-the-boiler', name: 'Heart of the Boiler', cost: 2, type: 'power', rarity: 'rare',
+    icon: 'heart', hue: 14, fx: { power: 'energy', energy: 1, heal: 6 },
+    up: { power: 'energy', energy: 1, heal: 10, cost: 1 },
+    flavour: 'It still beats. Now it beats for you.',
+  },
+  {
+    id: 'captains-vault', name: "Captain's Vault", cost: 1, type: 'skill', rarity: 'rare',
+    icon: 'gold', hue: 46, fx: { gold: 40, draw: 2, exhaust: true },
+    up: { gold: 60, draw: 3, exhaust: true },
+    flavour: 'The combination was his birthday. Of course it was.',
+  },
+  {
+    id: 'abyssal-maw', name: 'Abyssal Maw', cost: 2, type: 'attack', rarity: 'rare',
+    icon: 'bomb', hue: 262, fx: { dmg: 20, heal: 10 }, up: { dmg: 27, heal: 14 },
+    flavour: 'Feed it, and it feeds you back.',
+  },
+  {
+    id: 'storm-lantern', name: 'Storm Lantern', cost: 2, type: 'attack', rarity: 'rare',
+    icon: 'flare', hue: 34, fx: { burn: 8, weak: 2, all: true },
+    up: { burn: 11, weak: 2, all: true },
+    flavour: 'Lit for ships that will never answer.',
+  },
+  {
+    id: 'ballast-eternal', name: 'Ballast Eternal', cost: 2, type: 'defend', rarity: 'rare',
+    icon: 'weight', hue: 256, fx: { block: 30, exhaust: true },
+    up: { block: 40, exhaust: true },
+    flavour: 'The weight that keeps you upright, forever.',
   },
 ];
 

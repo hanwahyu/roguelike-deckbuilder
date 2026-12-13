@@ -29,11 +29,52 @@ export const G = {
 };
 
 export function loadMeta() {
+  const blank = {
+    bestScore: 0, wins: 0, runs: 0, deepestAct: 0, feats: [],
+    history: [], totalKills: 0, totalElites: 0, totalRooms: 0,
+  };
   try {
     const raw = localStorage.getItem(META_KEY);
-    if (raw) return { bestScore: 0, wins: 0, runs: 0, deepestAct: 0, feats: [], ...JSON.parse(raw) };
+    if (raw) return { ...blank, ...JSON.parse(raw) };
   } catch { /* storage unavailable: play without persistence */ }
-  return { bestScore: 0, wins: 0, runs: 0, deepestAct: 0, feats: [] };
+  return blank;
+}
+
+// The salvage ledger: the last eight finished runs, kept across sessions and
+// shown on the title poster so a returning salvor sees their own history.
+export function recordRun(result) {
+  const r = G.run;
+  if (!r) return;
+  G.meta.history = [{
+    result,
+    score: score(),
+    act: r.act,
+    rooms: r.roomsVisited,
+    kills: r.kills,
+    elites: r.eliteKills,
+    deck: r.deck.length,
+    relics: r.relics.length,
+    difficulty: r.diff.name,
+    seed: r.seed,
+    date: new Date().toISOString().slice(0, 10),
+  }, ...(G.meta.history || [])].slice(0, 8);
+  G.meta.totalKills += r.kills;
+  G.meta.totalElites += r.eliteKills;
+  G.meta.totalRooms += r.roomsVisited;
+  saveMeta();
+}
+
+export const ACT_NAMES = [
+  'the flooded decks',
+  'the pressure gardens',
+  'the boiler cathedral',
+  'the drowned observatory',
+  'the keel of the world',
+];
+
+export function actName(act) {
+  return ACT_NAMES[Math.min(act - 1, ACT_NAMES.length - 1)]
+    + (act > ACT_NAMES.length ? ` (depth ${act})` : '');
 }
 
 export function saveMeta() {
@@ -63,6 +104,12 @@ function checkFeats() {
   if (r.relics.length >= 5) unlockFeat('relic-hoard');
   if (r.roomsVisited >= 12) unlockFeat('cartographer');
   if (r.act >= 2) unlockFeat('ascendant');
+  if (r.act >= 3) unlockFeat('pressure-gardens');
+  if (r.gold >= 500) unlockFeat('treasure-fleet');
+  if (r.deck.length >= 25) unlockFeat('grand-library');
+  if (r.relics.length >= 8) unlockFeat('relic-museum');
+  if (r.kills >= 30) unlockFeat('deck-clearer');
+  if (r.cardsDrafted >= 15) unlockFeat('master-drafter');
   if (G.combat && G.combat.hand.length >= 8) unlockFeat('big-hand');
   if (G.combat && G.combat.enemies.some((e) => e.poison >= 15)) unlockFeat('poisoner');
 }
@@ -93,7 +140,8 @@ export function cardName(inst) {
 
 export function needsTarget(inst) {
   const fx = cardFx(inst);
-  return Boolean((fx.dmg || fx.poison || fx.burn || fx.weak || fx.vuln) && !fx.all);
+  return Boolean((fx.dmg || fx.poison || fx.burn || fx.weak || fx.vuln
+    || fx.blockdmg || fx.doublePoison) && !fx.all);
 }
 
 export function describeFx(fx) {
@@ -105,6 +153,7 @@ export function describeFx(fx) {
       : `Deal ${fx.dmg} damage${fx.all ? ' to ALL enemies' : ''}.`);
   }
   if (fx.block) lines.push(`Gain ${fx.block} Block.`);
+  if (fx.blockdmg) lines.push('Deal damage equal to your current Block.');
   const statuses = [];
   if (fx.poison) statuses.push(`${fx.poison} Poison`);
   if (fx.burn) statuses.push(`${fx.burn} Burn`);
@@ -113,6 +162,7 @@ export function describeFx(fx) {
   if (statuses.length) {
     lines.push(`Apply ${statuses.join(', ')}${fx.all ? ' to ALL enemies' : ''}.`);
   }
+  if (fx.doublePoison) lines.push("Double a foe's Poison, then add 2 more.");
   if (fx.str) lines.push(fx.power === 'str' ? `Power: gain ${fx.str} Strength.` : `Gain ${fx.str} Strength.`);
   if (fx.dex) lines.push(`Gain ${fx.dex} Dexterity.`);
   if (fx.thorns) lines.push(fx.power === 'thorns' ? `Power: gain ${fx.thorns} Thorns.` : `Gain ${fx.thorns} Thorns.`);
@@ -206,6 +256,7 @@ export function gainRelic(id) {
   toast(`Relic: ${def.name}`);
   sound('relic');
   if (id === 'iron-lung') { r.maxHp += 12; r.hp = Math.min(r.maxHp, r.hp + 12); }
+  if (id === 'pressure-suit') { r.maxHp += 8; r.hp = Math.min(r.maxHp, r.hp + 8); }
   if (id === 'lucky-doubloon') gainPotion(r.rng.pick(POTIONS).id);
   checkFeats();
   return true;
@@ -341,6 +392,7 @@ export function enterNode(id) {
   } else if (node.type === 'event') {
     G.event = { def: r.rng.pick(EVENTS), resolved: null };
     G.screen = 'event';
+    sound('event');
   }
   return true;
 }
@@ -427,7 +479,7 @@ export function beginCombat(enemyIds, nodeType, row) {
     carryBlock: 0,
     str: hasRelic('eel-skin-gloves') ? 1 : 0,
     dex: 0,
-    thorns: hasRelic('barnacle-charm') ? 3 : 0,
+    thorns: (hasRelic('barnacle-charm') ? 3 : 0) + (hasRelic('pressure-suit') ? 1 : 0),
     regen: 0,
     weak: 0, vuln: 0, poison: 0, burn: 0,
     powerEnergy: 0, powerDraw: 0,
@@ -437,7 +489,11 @@ export function beginCombat(enemyIds, nodeType, row) {
     cardsPlayed: 0,
     over: false,
   };
-  for (const e of G.combat.enemies) chooseIntent(e);
+  for (const e of G.combat.enemies) {
+    if (hasRelic('kraken-ink')) e.weak += 2;
+    chooseIntent(e);
+  }
+  if (hasRelic('kraken-ink')) logCombat('Kraken Ink clouds the water: every foe starts Weak 2.');
   logCombat(nodeType === 'boss'
     ? 'The Drowned Captain rises from the flooded bridge.'
     : nodeType === 'elite'
@@ -491,7 +547,8 @@ function startPlayerTurn(first = false) {
   c.carryBlock = 0;
   c.maxEnergy = 3 + c.powerEnergy;
   c.energy = c.maxEnergy + (first && hasRelic('spare-tank') ? 1 : 0);
-  const draw = 5 + c.powerDraw + (hasRelic('pressure-gauge') ? 1 : 0);
+  const draw = 5 + c.powerDraw + (hasRelic('pressure-gauge') ? 1 : 0)
+    + (first && hasRelic('diving-bell') ? 2 : 0);
   drawCards(draw);
   logCombat(`— Turn ${c.turn}: draw ${draw}, Energy ${c.energy}.`);
   G.selectedCard = -1;
@@ -558,6 +615,19 @@ function damageEnemy(enemy, raw, source) {
 
 function applyToEnemy(enemy, fx, cardLabel) {
   const c = G.combat;
+  if (fx.blockdmg && !enemy.dead) {
+    let dmg = c.playerBlock + c.str;
+    if (c.weak > 0) dmg = Math.floor(dmg * 0.75);
+    if (enemy.vuln > 0) dmg = Math.floor(dmg * 1.5);
+    damageEnemy(enemy, Math.max(0, dmg), cardLabel);
+    sound(dmg >= 14 ? 'heavyAttack' : 'attack');
+  }
+  if (fx.doublePoison && !enemy.dead) {
+    enemy.poison = enemy.poison * 2 + 2;
+    logCombat(`${enemy.name}'s Poison blooms to ${enemy.poison}.`);
+    sound('poison');
+    checkFeats();
+  }
   if (fx.dmg) {
     const hits = fx.hits || 1;
     for (let i = 0; i < hits && !enemy.dead; i++) {
@@ -661,6 +731,7 @@ export function usePotion(index) {
   sound('potion');
   const fx = def.fx;
   if (fx.heal) healPlayer(fx.heal);
+  if (fx.draw) drawCards(fx.draw);
   if (fx.energy) { c.energy += fx.energy; logCombat(`Energy +${fx.energy}.`); }
   if (fx.block) { c.playerBlock += fx.block; logCombat(`Block +${fx.block}.`); }
   if (fx.str) { c.str += fx.str; logCombat(`Strength +${fx.str}.`); }
@@ -723,7 +794,7 @@ function enemyPhase() {
       enemy.charging = m.dmg;
       enemy.chargeLabel = m.label;
       logCombat(`${enemy.name} is charging ${m.label} — brace or finish it!`);
-      sound('denied');
+      sound('charge');
     } else if (m.kind === 'block') {
       enemy.block += m.block;
       logCombat(`${enemy.name} gains ${m.block} Block (${m.label}).`);
@@ -816,6 +887,7 @@ export function finishReward() {
     if (G.difficulty === 'abyssal') unlockFeat('abyssal');
     G.meta.bestScore = Math.max(G.meta.bestScore, score());
     G.meta.deepestAct = Math.max(G.meta.deepestAct, G.run.act);
+    recordRun('Captain felled');
     saveMeta();
     G.screen = 'win';
     sound('victory');
@@ -833,7 +905,7 @@ export function endlessAscent() {
   G.meta.deepestAct = Math.max(G.meta.deepestAct, r.act);
   saveMeta();
   checkFeats();
-  toast(`Act ${r.act}: the wreck goes deeper. Foes scale up.`);
+  toast(`Act ${r.act}: ${actName(r.act)}. Foes scale up.`);
   backToMap();
 }
 
@@ -842,6 +914,7 @@ function loseRun() {
   if (c) c.over = true;
   G.meta.bestScore = Math.max(G.meta.bestScore, score());
   G.meta.deepestAct = Math.max(G.meta.deepestAct, G.run.act);
+  recordRun('Lost to the deep');
   saveMeta();
   G.screen = 'lose';
   sound('defeat');
@@ -852,7 +925,8 @@ export function score() {
   if (!r) return 0;
   return r.roomsVisited * 50 + r.kills * 40 + r.eliteKills * 200
     + r.bossKills * 1000 + r.gold + r.deck.length * 10
-    + r.relics.length * 75 + (r.act - 1) * 600;
+    + r.relics.length * 75 + (r.act - 1) * 600
+    + (hasRelic('captains-log') ? r.roomsVisited * 25 : 0);
 }
 
 export function runSummary() {
@@ -894,7 +968,7 @@ export function doRestUpgrade(uid) {
   if (!inst || inst.up) return false;
   inst.up = true;
   toast(`Upgraded ${cardName(inst)}.`);
-  sound('relic');
+  sound('upgrade');
   backToMap();
   return true;
 }
@@ -906,7 +980,10 @@ export function leaveRoom() {
 // ---------- shop ----------
 
 function shopPrice(base) {
-  return hasRelic('tide-chart') ? Math.round(base * 0.8) : base;
+  let price = base;
+  if (hasRelic('tide-chart')) price *= 0.8;
+  if (hasRelic('golden-keyring')) price *= 0.85;
+  return Math.round(price);
 }
 
 export function openShop() {
@@ -1057,6 +1134,10 @@ export function chooseEvent(index) {
     }
   }
   checkFeats();
+  if (hasRelic('siren-conch') && G.screen !== 'lose') {
+    r.hp = Math.min(r.maxHp, r.hp + 6);
+    toast('Siren Conch: the song mends you (+6 HP).');
+  }
   if (o.fight) {
     ev.pendingFight = true;
   }

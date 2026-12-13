@@ -1,4 +1,4 @@
-// BALLAST relics (14), potions (6), chart-room events (8) and feats (12).
+// BALLAST relics (20), potions (8), chart-room events (12) and feats (18).
 // Relic hooks are interpreted by engine.js at named moments: run start, combat
 // start, first turn, card reward, shop, rest, victory and block decay.
 
@@ -59,6 +59,30 @@ export const RELICS = [
     id: 'whalebone-rib', name: 'Whalebone Rib', icon: 'bone', hue: 35, price: 185,
     text: 'The first time you would die each run, survive at 10 HP.',
   },
+  {
+    id: 'kraken-ink', name: 'Kraken Ink', icon: 'drop', hue: 262, price: 150,
+    text: 'Enemies start every combat with 2 Weak.',
+  },
+  {
+    id: 'diving-bell', name: 'Diving Bell', icon: 'dock', hue: 198, price: 165,
+    text: 'Draw 2 extra cards on the first turn of each combat.',
+  },
+  {
+    id: 'pressure-suit', name: 'Pressure Suit', icon: 'suit', hue: 226, price: 180,
+    text: 'Raise max HP by 8 and heal 8. Start each combat with 1 Thorns.',
+  },
+  {
+    id: 'golden-keyring', name: 'Golden Keyring', icon: 'key', hue: 48, price: 140,
+    text: 'Shop prices drop a further 15%.',
+  },
+  {
+    id: 'siren-conch', name: 'Siren Conch', icon: 'sonar', hue: 318, price: 135,
+    text: 'Chart-room events heal you for 6 HP after you choose.',
+  },
+  {
+    id: 'captains-log', name: "Captain's Log", icon: 'orders', hue: 40, price: 125,
+    text: 'Every room you visit is worth +25 score. The last page is blank.',
+  },
 ];
 
 export const RELIC_BY_ID = Object.fromEntries(RELICS.map((r) => [r.id, r]));
@@ -87,6 +111,14 @@ export const POTIONS = [
   {
     id: 'venom-flask', name: 'Venom Flask', icon: 'vial', hue: 110, price: 60,
     text: 'Apply 8 Poison to a random enemy.', fx: { poison: 8, random: true },
+  },
+  {
+    id: 'winch-grease', name: 'Winch Grease', icon: 'winch', hue: 32, price: 55,
+    text: 'Draw 3 cards.', fx: { draw: 3 },
+  },
+  {
+    id: 'captains-rum', name: "Captain's Rum", icon: 'bucket', hue: 26, price: 75,
+    text: 'Gain 10 Block and 1 Strength this combat.', fx: { block: 10, str: 1 },
   },
 ];
 
@@ -168,6 +200,42 @@ export const EVENTS = [
       { label: 'Cover your ears and climb', outcome: { gold: 35 }, result: 'Practical. The song fades; the coins remain.' },
     ],
   },
+  {
+    id: 'porthole-garden', title: 'The Porthole Garden',
+    body: 'Someone planted herbs in a row of portholes, each one a small green sun. A watering can floats nearby, patient as a moon.',
+    choices: [
+      { label: 'Harvest the bright leaves', outcome: { heal: 14 }, result: 'Bitter, clean, and somehow warm.' },
+      { label: 'Take cuttings for the climb', outcome: { potion: true }, result: 'Bottled green, for a darker deck.' },
+      { label: 'Water them and move on', outcome: { maxHp: 4 }, result: 'Tending something makes the suit feel lighter.' },
+    ],
+  },
+  {
+    id: 'gamblers-table', title: "The Gambler's Table",
+    body: 'A card table bolted to the deck, chips stacked in perfect towers. The dealer\'s chair is empty. The deck, somehow, is shuffled.',
+    choices: [
+      { label: 'Play one hand (30g)', outcome: { gold: 95, hurt: 4 }, result: 'You win. The table takes a finger\'s worth of skin as rake.' },
+      { label: 'Pocket the chips', outcome: { gold: 60 }, result: 'Nobody objects. Nobody is here. Probably.' },
+      { label: 'Study the marked cards', outcome: { card: true }, result: 'You learn a trick the house never forgave.' },
+    ],
+  },
+  {
+    id: 'engine-shrine', title: 'The Engine Shrine',
+    body: 'The great engine stands cold and cathedral-tall, garlanded with rope. Someone has polished one brass plate until it mirrors your lamp.',
+    choices: [
+      { label: 'Turn the great wheel', outcome: { upgrade: true, hurt: 5 }, result: 'It turns. Something in you turns with it.' },
+      { label: 'Salvage the polished plate', outcome: { relic: true }, result: 'It comes away like it was waiting for you.' },
+      { label: 'Leave an offering of oil', outcome: { heal: 10, gold: -20 }, result: 'The engine sighs in its sleep. You feel blessed, vaguely.' },
+    ],
+  },
+  {
+    id: 'lifeboat', title: 'The Last Lifeboat',
+    body: 'One boat remains in its davits, dry inside, stocked with biscuits from another century. The sea below it is very far and very patient.',
+    choices: [
+      { label: 'Eat the biscuits', outcome: { heal: 18 }, result: 'Stale as history. Filling as hope.' },
+      { label: 'Search the lockers', outcome: { gold: 75, potion: true }, result: 'Coin, tonic, and a photograph you do not keep.' },
+      { label: 'Lower it empty, as a decoy', outcome: { remove: true }, result: 'Something below follows it down. You climb lighter.' },
+    ],
+  },
 ];
 
 export const FEATS = [
@@ -183,6 +251,12 @@ export const FEATS = [
   { id: 'ascendant', name: 'Ascendant', text: 'Begin an endless ascent (Act II).' },
   { id: 'abyssal', name: 'Abyssal', text: 'Win a run on Abyssal difficulty.' },
   { id: 'cartographer', name: 'Cartographer', text: 'Visit 12 rooms in one run.' },
+  { id: 'treasure-fleet', name: 'Treasure Fleet', text: 'Hold 500 gold at once.' },
+  { id: 'grand-library', name: 'Grand Library', text: 'Grow your deck to 25 cards.' },
+  { id: 'relic-museum', name: 'Relic Museum', text: 'Carry 8 relics at once.' },
+  { id: 'pressure-gardens', name: 'Pressure Gardens', text: 'Reach Act III in endless ascent.' },
+  { id: 'deck-clearer', name: 'Deck Clearer', text: 'Defeat 30 foes in one run.' },
+  { id: 'master-drafter', name: 'Master Drafter', text: 'Draft 15 cards in one run.' },
 ];
 
 export const DIFFICULTIES = [

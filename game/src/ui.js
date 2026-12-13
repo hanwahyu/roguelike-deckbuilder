@@ -6,7 +6,7 @@
 import {
   G, cardDef, cardCost, cardName, describeCard, describeFx, needsTarget,
   availableNodes, nodeById, intentText, livingEnemies, score, runSummary,
-  restHealAmount, hasRelic,
+  restHealAmount, hasRelic, actName,
 } from './engine.js';
 import { CARDS } from './data-cards.js';
 import { ENEMIES } from './data-enemies.js';
@@ -101,6 +101,10 @@ export function enemyArt(shape, hue, size = 150) {
     widow: `<path d="M50 8 Q72 20 68 48 L84 90 L64 74 L52 92 L40 74 L20 90 L34 48 Q30 20 50 8Z" fill="${body}"/><path d="M34 44 L12 30 M66 44 L88 30 M36 60 L14 62 M64 60 L86 62" stroke="${dark}" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="30" r="4" fill="${glow}"/>${eye}`,
     tortoise: `<path d="M14 72 Q16 34 50 32 Q84 34 86 72Z" fill="${body}"/><path d="M30 44 L50 36 L70 44 L64 66 L36 66Z" fill="none" stroke="${dark}" stroke-width="4"/><circle cx="90" cy="62" r="10" fill="${dark}"/><path d="M26 78 L22 90 M74 78 L78 90" stroke="${dark}" stroke-width="8" stroke-linecap="round"/><circle cx="92" cy="58" r="3" fill="${glow}"/>`,
     captain: `<circle cx="50" cy="28" r="16" fill="${body}"/><path d="M24 24 Q50 4 76 24 L68 30 Q50 20 32 30Z" fill="${dark}"/><circle cx="50" cy="14" r="5" fill="${glow}"/><path d="M30 48 L70 48 L78 92 L22 92Z" fill="${dark}"/><path d="M30 54 L8 74 M70 54 L92 34" stroke="${body}" stroke-width="8" stroke-linecap="round"/><path d="M92 34 L86 50" stroke="${glow}" stroke-width="5" stroke-linecap="round"/><path d="M42 60 L58 60 M42 72 L58 72" stroke="${glow}" stroke-width="3"/>${eye}`,
+    jelly: `<path d="M24 52 Q24 20 50 18 Q76 20 76 52 Q64 44 50 52 Q36 44 24 52Z" fill="${body}" opacity="0.92"/><path d="M34 52 Q30 72 36 88 M50 54 Q46 74 52 90 M66 52 Q70 72 64 88" stroke="${glow}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="36" r="7" fill="${glow}" opacity="0.85"/>${eye}`,
+    angler: `<ellipse cx="48" cy="58" rx="32" ry="24" fill="${body}"/><path d="M50 36 Q58 16 76 14" stroke="${dark}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="79" cy="14" r="7" fill="${glow}"/><path d="M72 62 L82 68 L72 74 L80 80" stroke="${glow}" stroke-width="3" fill="none"/><path d="M18 58 L6 46 M18 66 L6 76" stroke="${dark}" stroke-width="6" stroke-linecap="round"/><circle cx="64" cy="50" r="4.5" fill="${glow}"/>`,
+    moray: `<path d="M14 84 Q14 44 40 40 Q66 36 64 58 Q62 76 80 72" stroke="${body}" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="82" cy="70" r="11" fill="${dark}"/><path d="M88 76 L80 80 L88 84" fill="${glow}"/><circle cx="80" cy="66" r="3.5" fill="${glow}"/><path d="M30 52 Q44 44 56 50" stroke="${glow}" stroke-width="3" fill="none" opacity="0.7"/>`,
+    whale: `<path d="M8 56 Q20 30 54 30 Q84 30 92 48 L84 58 Q88 70 76 74 Q44 86 20 72 Q8 66 8 56Z" fill="${body}"/><path d="M14 52 L2 38 M16 62 L4 74" stroke="${dark}" stroke-width="7" stroke-linecap="round"/><path d="M40 74 Q52 84 66 74" stroke="${glow}" stroke-width="3" fill="none" opacity="0.8"/><circle cx="74" cy="48" r="4.5" fill="${glow}"/><path d="M58 32 Q62 20 72 18" stroke="${glow}" stroke-width="3" fill="none"/>`,
   };
   return `<svg class="enemy-art" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
     <ellipse cx="50" cy="92" rx="34" ry="6" fill="rgba(0,0,0,0.35)"/>
@@ -205,11 +209,24 @@ function topBar() {
 function deckOverlay() {
   if (!uiState.showDeck || !G.run) return '';
   const sorted = [...G.run.deck].sort((a, b) => cardName(a).localeCompare(cardName(b)));
+  const typeCounts = {};
+  let upgraded = 0;
+  for (const c of sorted) {
+    typeCounts[cardDef(c).type] = (typeCounts[cardDef(c).type] || 0) + 1;
+    if (c.up) upgraded += 1;
+  }
+  const cells = sorted.map((c) => {
+    const preview = c.up ? '<div class="upgrade-note">★ forged</div>'
+      : `<div class="upgrade-note" title="What the rest-site forge makes of this card">Forge → ${esc(describeFx({ ...cardDef(c).fx, ...cardDef(c).up }).join(' '))}</div>`;
+    return `<div class="deck-cell">${cardHtml(c, { small: true })}${preview}</div>`;
+  }).join('');
   return `<div class="overlay" data-action="close-deck">
     <div class="overlay-panel" data-stop="1">
       <h2>Your Deck — ${sorted.length} cards</h2>
-      <p class="dim">Drafted ${G.run.cardsDrafted} cards this run. Click anywhere outside to close (D).</p>
-      <div class="deck-grid">${sorted.map((c) => cardHtml(c, { small: true })).join('')}</div>
+      <p class="dim">${Object.entries(typeCounts).map(([k, v]) => `${v} ${k}`).join(' · ')}
+        · ${upgraded} forged · drafted ${G.run.cardsDrafted} this run.
+        Forge previews show the upgraded card. Click outside to close (D).</p>
+      <div class="deck-grid">${cells}</div>
     </div>
   </div>`;
 }
@@ -267,6 +284,28 @@ function titleScreen() {
     <span class="feat ${meta.feats.includes(f.id) ? 'earned' : ''}" title="${esc(f.text)}">
       ${meta.feats.includes(f.id) ? '★' : '☆'} ${esc(f.name)}
     </span>`).join('');
+  const archetypes = [
+    ['Pressure', 'hull', 218, 'Block that hits back: Bulkhead Slam, Ballast Eternal'],
+    ['Venom', 'vial', 118, 'Stack Poison and Burn, then Venom Bloom doubles it'],
+    ['Winch', 'winch', 32, 'Draw and Energy engines: Chart the Current, Brass Lung'],
+    ['Ledger', 'gold', 48, 'Gold-fuelled greed: Captain\'s Vault, Deep Ledger'],
+  ].map(([name, icon, hue, text]) => `
+    <span class="archetype" title="${esc(text)}">${iconSvg(icon, hue, 38)}
+      <span><b>${name}</b><small>${esc(text)}</small></span></span>`).join('');
+  const history = (meta.history || []).map((h) => `
+    <div class="ledger-row">
+      <span class="${h.result === 'Captain felled' ? 'ledger-win' : 'ledger-lose'}">${esc(h.result)}</span>
+      <span>Act ${h.act} · ${h.rooms} rooms · ${h.kills} foes · deck ${h.deck} · ${h.relics} relics</span>
+      <span>${esc(h.difficulty)} · seed ${esc(h.seed)}</span>
+      <b>${h.score}</b>
+    </div>`).join('');
+  const ledger = history ? `
+      <section class="panel ledger-panel">
+        <h3>Salvage ledger — recent runs</h3>
+        ${history}
+        <p class="dim">Lifetime: ${meta.totalKills || 0} foes down · ${meta.totalElites || 0} elites ·
+           ${meta.totalRooms || 0} rooms climbed.</p>
+      </section>` : '';
   return `<main class="screen title-screen">
     <div class="poster">
       <div class="poster-kicker">A roguelike deckbuilder salvage dive</div>
@@ -306,9 +345,14 @@ function titleScreen() {
         </section>
       </div>
       <section class="panel gallery-panel">
-        <h3>The crew that stayed — 8 foes, 2 elites, 1 boss</h3>
+        <h3>Four ways to build a deck</h3>
+        <div class="archetypes">${archetypes}</div>
+      </section>
+      <section class="panel gallery-panel">
+        <h3>The crew that stayed — ${ENEMIES.filter((e) => e.kind === 'foe').length} foes, ${ENEMIES.filter((e) => e.kind === 'elite').length} elites, 1 boss</h3>
         <div class="gallery">${gallery}</div>
       </section>
+      ${ledger}
       <section class="panel feats-panel">
         <h3>Feats</h3>
         <div class="feats">${feats}</div>
@@ -368,7 +412,7 @@ function mapScreen() {
     ${topBar()}
     <div class="map-layout">
       <aside class="panel side-panel">
-        <h3>Act ${r.act} — the flooded decks</h3>
+        <h3>Act ${r.act} — ${esc(actName(r.act))}</h3>
         ${hpBar(r.hp, r.maxHp)}
         <p>Gold <b>${r.gold}</b> · Score <b>${score()}</b></p>
         <p>Deck <b>${r.deck.length}</b> cards
@@ -413,13 +457,16 @@ function enemyPanel(enemy, index, targetable) {
   ]);
   const intentCls = enemy.intent && enemy.intent.kind === 'attack' ? 'intent-attack'
     : enemy.intent && enemy.intent.kind === 'charge' ? 'intent-charge' : 'intent-other';
+  const intentIcon = { attack: '⚔', charge: '⚠', block: '🛡', buff: '⬆', debuff: '▼', poison: '☠', heal: '✚' }[enemy.intent ? enemy.intent.kind : ''] || '·';
+  const justHit = enemy.flash && Date.now() - enemy.flash < 650 && !enemy.dead;
+  const lowHp = !enemy.dead && enemy.hp <= enemy.maxHp * 0.3;
   const cursored = targetable && G.targetCursor === index;
   return `<button type="button"
-      class="enemy ${enemy.kind} ${enemy.dead ? 'dead' : ''} ${targetable && !enemy.dead ? 'targetable' : ''} ${cursored ? 'cursored' : ''}"
+      class="enemy ${enemy.kind} ${enemy.dead ? 'dead' : ''} ${justHit ? 'hit' : ''} ${lowHp ? 'lowhp' : ''} ${targetable && !enemy.dead ? 'targetable' : ''} ${cursored ? 'cursored' : ''}"
       data-action="enemy" data-arg="${index}"
       title="${esc(enemy.name)} (${enemy.kind}) — ${esc(enemy.blurb)}">
     <span class="intent ${intentCls}" title="Intent: what it will do after your turn">
-      ${enemy.dead ? 'DOWN' : `INTENT: ${esc(intentText(enemy))}`}
+      ${enemy.dead ? 'DOWN' : `${intentIcon} INTENT: ${esc(intentText(enemy))}`}
     </span>
     <span class="intent-label">${enemy.dead ? '' : esc(enemy.intent ? enemy.intent.label : '')}</span>
     ${enemyArt(enemy.shape, enemy.hue, enemy.kind === 'boss' ? 168 : 138)}
@@ -485,6 +532,8 @@ function combatScreen() {
           <span title="Discard pile">Discard <b>${c.discard.length}</b></span>
           <span title="Exhausted cards">Exhaust <b>${c.exhaustPile.length}</b></span>
         </div>
+        <div class="piles"><span title="Cards played this fight">Cards played <b>${c.cardsPlayed}</b></span>
+          <span title="Foes defeated this run">Foes down <b>${r.kills}</b></span></div>
         <button type="button" class="big-btn primary end-turn" data-action="end-turn"
           title="End turn (Space) — enemies act on their intents">
           End Turn ▸<span class="dim-light">${alive.length} foe${alive.length === 1 ? '' : 's'} will act</span>
